@@ -26,7 +26,7 @@ COLS, LIGNES = 7, 6
 VISITEUR, BOT = 0, 1
 PROFONDEUR = 4  # plus haut = Gaïndé plus fort
 DEBUT, FIN = "<!-- PUISSANCE4:DEBUT -->", "<!-- PUISSANCE4:FIN -->"
-TITRE = re.compile(r"^puissance4: colonne ([1-7])$", re.I)
+TITRE = re.compile(r"^connect4: column ([1-7])$", re.I)
 LOGIN = re.compile(r"^[A-Za-z0-9-]{1,39}$")
 
 # Tous les alignements possibles de 4 cases (colonne, ligne)
@@ -134,7 +134,7 @@ def jouer(etat, col, login):
         etat.update(partie=etat["partie"] + 1, coups=[], resultat=None, journal=[])
     coups = etat["coups"]
     if coups.count(col) == LIGNES:
-        return f"La colonne {col + 1} est déjà pleine : choisis-en une autre ! 🙂"
+        return f"Column {col + 1} is already full. Pick another one! 🙂"
 
     j = etat["joueurs"].setdefault(login, {"coups": 0, "victoires": 0})
     j["coups"] += 1
@@ -144,7 +144,7 @@ def jouer(etat, col, login):
     if etat["resultat"] == "visiteurs":
         etat["score"]["visiteurs"] += 1
         j["victoires"] += 1
-        return f"🏆 **PUISSANCE 4 !** Bravo @{login}, tu viens de battre Gaïndé !"
+        return f"🏆 **CONNECT FOUR!** Well done @{login}, you just beat Gaïndé!"
 
     rep = choisir(coups)
     coups.append(rep)
@@ -152,11 +152,11 @@ def jouer(etat, col, login):
     etat["resultat"] = resultat(coups)
     if etat["resultat"] == "bot":
         etat["score"]["bot"] += 1
-        return f"🦁 Gaïndé joue colonne {rep + 1} et aligne 4 jetons… La revanche t'attend !"
+        return f"🦁 Gaïndé plays column {rep + 1} and connects four… Ready for a rematch?"
     if etat["resultat"] == "nul":
         etat["score"]["nuls"] += 1
-        return "🤝 Plateau plein : match nul !"
-    return f"🟡 Colonne {col + 1}, bien joué ! 🦁 Gaïndé répond colonne {rep + 1}. À toi (ou à un ami) !"
+        return "🤝 The board is full: it's a draw!"
+    return f"🟡 Column {col + 1}, nice move! 🦁 Gaïndé answers with column {rep + 1}. Your turn (or a friend's)!"
 
 
 # ---------- dessin ----------
@@ -234,9 +234,9 @@ def svg_colonne(c, coups, fini):
 
 def lien(c):
     q = urlencode({
-        "title": f"puissance4: colonne {c + 1}",
-        "body": "Clique simplement sur le bouton vert pour valider ton coup. "
-                "Ne change pas le titre ! Le plateau est mis à jour en 30 secondes environ.",
+        "title": f"connect4: column {c + 1}",
+        "body": "Just click the green button to confirm your move. "
+                "Please keep the title as it is! The board updates in about 30 seconds.",
     })
     return f"https://github.com/{DEPOT}/issues/new?{q}"
 
@@ -244,35 +244,35 @@ def lien(c):
 def section(etat):
     coups, res, score = etat["coups"], etat["resultat"], etat["score"]
     statut = {
-        None: "**À toi de jouer !** Tu as les jetons 🟡, Gaïndé a les 🔴.",
-        "visiteurs": "🏆 **Les visiteurs ont gagné !** Clique sur une colonne pour lancer une nouvelle partie.",
-        "bot": "🦁 **Gaïndé a gagné…** Clique sur une colonne pour prendre ta revanche !",
-        "nul": "🤝 **Match nul !** Clique sur une colonne pour lancer une nouvelle partie.",
+        None: "**Your turn!** You play 🟡, Gaïndé plays 🔴.",
+        "visiteurs": "🏆 **The visitors won!** Click a column to start a new game.",
+        "bot": "🦁 **Gaïndé won…** Click a column for a rematch!",
+        "nul": "🤝 **It's a draw!** Click a column to start a new game.",
     }[res]
     # Largeurs en % proportionnelles aux colonnes : le plateau suit la taille de l'écran.
     total = COLS * L + 2 * BORD
     images = "".join(
         f'<a href="{lien(c).replace("&", "&amp;")}"><img src="game/plateau/{nom(etat, c)}" '
         f'width="{(L + (BORD if c in (0, COLS - 1) else 0)) / total * 76:.3f}%" '
-        f'alt="Jouer colonne {c + 1}"></a>' for c in range(COLS))
+        f'alt="Play column {c + 1}"></a>' for c in range(COLS))
     out = [
-        DEBUT, "## 🦁 Puissance 4 : bats Gaïndé !", "",
-        "Une partie en direct, partagée entre tous les visiteurs de cette page. "
-        "Aligne 4 jetons avant le lion !", "", statut, "",
+        DEBUT, "## Connect Four: beat Gaïndé!", "",
+        "A live game shared by everyone who visits this page. "
+        "Connect four discs before Gaïndé, the lion, does!", "", statut, "",
         f'<p align="center">{images}</p>', "",
-        "**Comment jouer :** clique sur une colonne, valide le ticket qui s'ouvre, "
-        "puis recharge cette page après 30 secondes environ.", "",
-        "| 🟡 Visiteurs | 🔴 Gaïndé | 🤝 Nuls | Partie |", "|:-:|:-:|:-:|:-:|",
-        f'| **{score["visiteurs"]}** | **{score["bot"]}** | {score["nuls"]} | n° {etat["partie"]} |', "",
+        "**How to play:** click a column, submit the issue that opens, "
+        "then reload this page after about 30 seconds.", "",
+        "| 🟡 Visitors | 🔴 Gaïndé | 🤝 Draws | Game |", "|:-:|:-:|:-:|:-:|",
+        f'| **{score["visiteurs"]}** | **{score["bot"]}** | {score["nuls"]} | #{etat["partie"]} |', "",
     ]
     top = sorted(etat["joueurs"].items(), key=lambda x: (-x[1]["victoires"], -x[1]["coups"], x[0]))[:5]
     if top:
-        out += ["<details><summary>🏅 Meilleurs joueurs et derniers coups</summary>", "",
-                "| Joueur | Victoires | Coups |", "|:--|:-:|:-:|"]
+        out += ["<details><summary>🏅 Top players and latest moves</summary>", "",
+                "| Player | Wins | Moves |", "|:--|:-:|:-:|"]
         out += [f'| [{n}](https://github.com/{n}) | {s["victoires"]} | {s["coups"]} |' for n, s in top]
         out += [""]
         for login, col in reversed(etat["journal"][-6:]):
-            out.append(f'- {"🟡 " + login if login else "🔴 Gaïndé"} → colonne {col + 1}')
+            out.append(f'- {"🟡 " + login if login else "🔴 Gaïndé"} → column {col + 1}')
         out += ["", "</details>", ""]
     return "\n".join(out + [FIN])
 
@@ -305,18 +305,18 @@ def gh(*args):
 def traiter(etat, tickets):
     reponses = []
     for t in sorted(tickets, key=lambda t: t["number"]):
-        if not t["title"].lower().startswith("puissance4"):
+        if not t["title"].lower().startswith("connect4"):
             continue
         n, login = t["number"], t["author"]["login"]
         m = TITRE.match(t["title"].strip())
         if n in etat["traites"]:
-            msg = "Ce coup a déjà été joué. 👍"
+            msg = "This move has already been played. 👍"
         elif not m or not LOGIN.match(login):
-            msg = "Je n'ai pas compris ce coup. Clique sur une colonne du plateau et garde le titre tel quel."
+            msg = "I didn't understand that move. Click a column on the board and keep the title as it is."
         else:
             msg = jouer(etat, int(m[1]) - 1, login)
             etat["traites"] = (etat["traites"] + [n])[-200:]
-        reponses.append([n, f"{msg}\n\n[↩️ Voir le plateau](https://github.com/{DEPOT.split('/')[0]})"])
+        reponses.append([n, f"{msg}\n\n[↩️ Back to the board](https://github.com/{DEPOT.split('/')[0]})"])
     return reponses
 
 

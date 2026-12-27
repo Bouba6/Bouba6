@@ -1,26 +1,26 @@
 # Seydina Aboubacar Sadikh Bathily
 
-**Full-Stack Engineer | AI Engineer** · Dakar, Sénégal
+**Full-Stack Engineer | AI Engineer** · Dakar, Senegal
 
 
 <!-- PUISSANCE4:DEBUT -->
-## 🦁 Puissance 4 : bats Gaïndé !
+## Connect Four: beat Gaïndé!
 
-Une partie en direct, partagée entre tous les visiteurs de cette page. Aligne 4 jetons avant le lion !
+A live game shared by everyone who visits this page. Connect four discs before Gaïndé, the lion, does!
 
-**À toi de jouer !** Tu as les jetons 🟡, Gaïndé a les 🔴.
+**Your turn!** You play 🟡, Gaïndé plays 🔴.
 
-<p align="center"><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+1&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c1.svg" width="12.185%" alt="Jouer colonne 1"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+2&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c2.svg" width="10.326%" alt="Jouer colonne 2"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+3&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c3.svg" width="10.326%" alt="Jouer colonne 3"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+4&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c4.svg" width="10.326%" alt="Jouer colonne 4"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+5&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c5.svg" width="10.326%" alt="Jouer colonne 5"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+6&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c6.svg" width="10.326%" alt="Jouer colonne 6"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=puissance4%3A+colonne+7&amp;body=Clique+simplement+sur+le+bouton+vert+pour+valider+ton+coup.+Ne+change+pas+le+titre+%21+Le+plateau+est+mis+%C3%A0+jour+en+30+secondes+environ."><img src="game/plateau/p1-0-c7.svg" width="12.185%" alt="Jouer colonne 7"></a></p>
+<p align="center"><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+1&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c1.svg" width="12.185%" alt="Play column 1"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+2&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c2.svg" width="10.326%" alt="Play column 2"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+3&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c3.svg" width="10.326%" alt="Play column 3"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+4&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c4.svg" width="10.326%" alt="Play column 4"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+5&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c5.svg" width="10.326%" alt="Play column 5"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+6&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c6.svg" width="10.326%" alt="Play column 6"></a><a href="https://github.com/Bouba6/Bouba6/issues/new?title=connect4%3A+column+7&amp;body=Just+click+the+green+button+to+confirm+your+move.+Please+keep+the+title+as+it+is%21+The+board+updates+in+about+30+seconds."><img src="game/plateau/p1-0-c7.svg" width="12.185%" alt="Play column 7"></a></p>
 
-**Comment jouer :** clique sur une colonne, valide le ticket qui s'ouvre, puis recharge cette page après 30 secondes environ.
+**How to play:** click a column, submit the issue that opens, then reload this page after about 30 seconds.
 
-| 🟡 Visiteurs | 🔴 Gaïndé | 🤝 Nuls | Partie |
+| 🟡 Visitors | 🔴 Gaïndé | 🤝 Draws | Game |
 |:-:|:-:|:-:|:-:|
-| **0** | **0** | 0 | n° 1 |
+| **0** | **0** | 0 | #1 |
 
 <!-- PUISSANCE4:FIN -->
 
-## Me contacter
+## Contact me
 
 [![Email](https://img.shields.io/badge/Email-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:seydinaaboubacarsadikhbathily@gmail.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/aboubacar-sadikh-bathily/)
