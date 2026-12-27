@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Four: beat Gaïndé!</title>
+<meta name="description" content="Play Connect Four against Gaïndé, the lion. Free, in your browser, no account needed.">
+<meta name="theme-color" content="#f6e7c8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦁</text></svg>">
+<style>
+:root{--sand:#f6e7c8;--ink:#1c2a20;--soft:#5b5a45;--green:#00853f;--deep:#00582d;--gold:#f5b301;--red:#c8102e;--card:#fffaf0}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--sand);color:var(--ink);font:16px/1.45 "Trebuchet MS","Avenir Next",system-ui,sans-serif;
+ display:flex;flex-direction:column;align-items:center;padding:16px 16px 24px;overflow-x:hidden}
+main{width:min(100%,560px,calc((100dvh - 290px)*1.02));min-width:min(100%,300px)}
+h1{font-size:clamp(1.35rem,5vw,1.9rem);line-height:1.15;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.score{display:flex;gap:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score span{display:flex;align-items:center;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 3px #b98500}
+.dot.r{background:var(--red);box-shadow:inset 0 0 0 3px #7d0c1c}
+.talk{display:flex;align-items:center;gap:12px;margin:12px 0 4px;min-height:58px}
+.lion{font-size:44px;line-height:1;transition:transform .3s}
+.lion.think{animation:think .7s ease-in-out infinite alternate}
+.lion.happy{animation:happy .45s ease-in-out 4 alternate}
+.lion.sad{transform:rotate(-14deg) translateY(5px)}
+#status{background:var(--card);border-radius:14px;padding:9px 14px;font-weight:600;flex:1}
+.board{position:relative;width:100%}
+.board svg{display:block;width:100%;height:auto;overflow:visible}
+.cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);padding:0 2.45%}
+.cols button{background:none;border:0;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cols button:focus-visible{outline:4px solid var(--ink);outline-offset:-4px}
+.cols button[aria-disabled=true]{cursor:default}
+.win{animation:win .5s ease-in-out infinite alternate}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;flex:1 1 290px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-weight:600;color:var(--soft);padding:10px 6px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.act{border:0;border-radius:12px;font:inherit;font-weight:700;padding:14px 18px;cursor:pointer;background:var(--green);color:#fff}
+.act:hover{background:var(--deep)}
+.act.again{animation:happy .5s ease-in-out infinite alternate}
+.act.icon{background:var(--card);color:var(--ink);padding:14px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+footer{margin-top:18px;font-size:.9rem;color:var(--soft)}
+footer a{color:inherit}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes think{to{transform:rotate(9deg) translateY(-4px)}}
+@keyframes happy{to{transform:translateY(-5px)}}
+@keyframes win{from{opacity:.15}to{opacity:1}}
+@media(max-width:420px){.act:not(.icon){flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Connect Four</h1>
+    <div class="score"><span><i class="dot"></i><b id="n1">You</b> <b id="s1">0</b></span><span><i class="dot r"></i><b id="n2">Gaïndé</b> <b id="s2">0</b></span></div>
+  </div>
+  <div class="talk"><div class="lion" id="lion" aria-hidden="true">🦁</div><p id="status" role="status"></p></div>
+  <div class="board" id="board">
+    <svg viewBox="0 0 736 704" aria-hidden="true">
+      <defs>
+        <radialGradient id="d1" cx=".35" cy=".3" r=".8"><stop stop-color="#ffe680"/><stop offset="1" stop-color="#f5b301"/></radialGradient>
+        <radialGradient id="d2" cx=".35" cy=".3" r=".8"><stop stop-color="#ff6b78"/><stop offset="1" stop-color="#c8102e"/></radialGradient>
+        <mask id="holes"><rect y="86" width="736" height="618" rx="26" fill="#fff"/><g id="cut"></g></mask>
+        <clipPath id="inside"><rect y="0" width="736" height="704" rx="26"/></clipPath>
+      </defs>
+      <rect y="88" x="2" width="732" height="614" rx="26" fill="#0b2a1a"/>
+      <g id="discs" clip-path="url(#inside)"></g>
+      <rect y="86" width="736" height="618" rx="26" fill="#00853f" mask="url(#holes)"/>
+      <g id="rings" fill="none" stroke="#00582d" stroke-width="4"></g>
+      <g id="glow" fill="none" stroke="#fff" stroke-width="8"></g>
+      <g id="hover" style="display:none"><circle r="38"/></g>
+    </svg>
+    <div class="cols" id="cols"></div>
+  </div>
+  <div class="bar">
+    <div class="seg" id="modes" role="group" aria-label="Opponent">
+      <button data-m="easy">Easy</button><button data-m="medium">Medium</button><button data-m="hard">Hard</button><button data-m="friend">2 players</button>
+    </div>
+    <button class="act" id="new">New game</button>
+    <button class="act icon" id="sound" aria-label="Sound"></button>
+  </div>
+  <footer>Click a column or press 1 to 7. Made by <a href="https://github.com/Bouba6">Bouba6</a>.</footer>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="engine.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const X = c => 68 + c * 100, Y = r => 645 - r * 100;
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("c4." + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("c4." + k, JSON.stringify(v)); } catch {} },
+};
+const LINES = {
+  start: ["You start. Show me what you've got!", "Your move, challenger.", "Go ahead, I'm only a little hungry."],
+  lead: ["My turn to start this time.", "I'll open this one."],
+  think: ["Hmm…", "Let me think…", "Interesting…", "Grrr…"],
+  turn: ["Your turn.", "What now?", "Careful with this one.", "I like where this is going.", "Your move!", "Are you sure you saw that?"],
+  win: ["Four in a row! Rematch?", "ROAR! I win this one.", "The king of the board wins again."],
+  lose: ["You beat me! Well played.", "Impossible… I want a rematch!", "Four in a row! You earned that one."],
+  draw: ["A draw! Nobody gets eaten today.", "Full board. We're even."],
+};
+const any = l => l[Math.floor(Math.random() * l.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+let mode = store.get("mode", "medium");
+if (!["easy", "medium", "hard", "friend"].includes(mode)) mode = "medium";
+let sound = store.get("sound", true);
+let board, turn, over, busy, game = 0, starter = 1, hovered = -1;
+
+// ----- drawing -----
+const el = (tag, at, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  parent.append(e); return e;
+};
+for (let c = 0; c < 7; c++) {
+  for (let r = 0; r < 6; r++) {
+    el("circle", { cx: X(c), cy: Y(r), r: 39, fill: "#000" }, $("cut"));
+    el("circle", { cx: X(c), cy: Y(r), r: 40.5 }, $("rings"));
+  }
+  const b = document.createElement("button");
+  b.onclick = () => human(c);
+  b.onpointerenter = e => { if (e.pointerType !== "touch") { hovered = c; showHover(); } };
+  b.onfocus = () => { if (b.matches(":focus-visible")) { hovered = c; showHover(); } };
+  b.onpointerleave = b.onblur = () => { hovered = -1; showHover(); };
+  $("cols").append(b);
+}
+function showHover() {
+  const on = hovered >= 0 && !busy && !over && C4.canPlay(board, hovered);
+  $("hover").style.display = on ? "" : "none";
+  if (on) {
+    $("hover").setAttribute("transform", `translate(${X(hovered)} 42)`);
+    $("hover").firstChild.setAttribute("fill", `url(#d${turn})`);
+  }
+}
+function labels() {
+  [...$("cols").children].forEach((b, c) => {
+    const n = board.heights[c];
+    b.setAttribute("aria-label", `Column ${c + 1}, ${n === 6 ? "full" : n + " of 6 discs"}`);
+    b.setAttribute("aria-disabled", String(busy || over || n === 6));
+  });
+}
+function say(text, mood = "") { $("status").textContent = text; $("lion").className = "lion " + mood; }
+function showScore() {
+  const s = store.get("score." + mode, [0, 0]);
+  $("s1").textContent = s[0]; $("s2").textContent = s[1];
+  $("n1").textContent = mode === "friend" ? "Yellow" : "You";
+  $("n2").textContent = mode === "friend" ? "Red" : "Gaïndé";
+}
+async function drop(c, p) {
+  const r = board.heights[c], i = C4.play(board, c, p);
+  const spot = el("g", { transform: `translate(${X(c)} ${Y(r)})` }, $("discs"));
+  const g = el("g", {}, spot);
+  el("circle", { r: 43, fill: `url(#d${p})` }, g);
+  el("circle", { r: 28, fill: "none", stroke: p === 1 ? "#b98500" : "#7d0c1c", "stroke-opacity": .55, "stroke-width": 4 }, g);
+  if (!calm.matches) {
+    const h = Y(r) - 42, fall = 170 + 330 * Math.sqrt(h / 603), hop = Math.min(30, h * .06);
+    setTimeout(() => tone(150 + r * 22, .09, "triangle", .22), fall);
+    const total = fall + 200, at = fall / total;
+    const anim = g.animate([
+      { transform: `translateY(${-h}px)`, easing: "cubic-bezier(.45,0,.9,.55)" },
+      { transform: "translateY(0px)", offset: at, easing: "ease-out" },
+      { transform: `translateY(${-hop}px)`, offset: (at + 1) / 2, easing: "ease-in" },
+      { transform: "translateY(0px)" }], total);
+    // Never let a paused animation (background tab) block the game.
+    await Promise.race([anim.finished.catch(() => {}), wait(total + 150)]);
+  } else tone(150 + r * 22, .09, "triangle", .22);
+  return i;
+}
+
+// ----- game flow -----
+function newGame(nextStarter = 1) {
+  game++; board = C4.create(); over = false; starter = nextStarter; turn = starter; busy = false;
+  $("discs").replaceChildren(); $("glow").replaceChildren(); $("new").classList.remove("again");
+  confetti.length = 0;
+  [...$("modes").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === mode)));
+  showScore();
+  if (mode === "friend") say(`${turn === 1 ? "Yellow" : "Red"} starts. I'll be the referee.`);
+  else if (turn === 1) say(any(LINES.start));
+  else { say(any(LINES.lead)); lionMove(700); }
+  labels(); showHover();
+}
+async function human(c) {
+  if (busy || over || !C4.canPlay(board, c)) return;
+  const id = game; busy = true; labels(); showHover();
+  const i = await drop(c, turn);
+  if (id !== game || finish(i)) return;
+  turn = 3 - turn;
+  if (mode === "friend") { busy = false; say(`${turn === 1 ? "Yellow" : "Red"} to play.`); labels(); showHover(); }
+  else lionMove(350);
+}
+async function lionMove(pause) {
+  const id = game; busy = true; labels(); showHover();
+  if (board.count) say(any(LINES.think), "think");
+  await wait(pause);
+  if (id !== game) return;
+  const i = await drop(C4.choose(board, 2, mode), 2);
+  if (id !== game || finish(i)) return;
+  turn = 1; busy = false; say(any(LINES.turn)); labels(); showHover();
+}
+function finish(i) {
+  const won = C4.wins(board, i);
+  if (!won && board.count < 42) return false;
+  over = true; busy = false; labels(); showHover(); $("new").classList.add("again");
+  if (!won) { say(any(LINES.draw)); tune([330, 330, 262]); return true; }
+  for (const k of C4.winningCells(board))
+    el("circle", { cx: X(Math.floor(k / 6)), cy: Y(k % 6), r: 36, class: "win" }, $("glow"));
+  const s = store.get("score." + mode, [0, 0]); s[turn - 1]++;
+  store.set("score." + mode, s); showScore();
+  if (mode === "friend") say(`${turn === 1 ? "Yellow" : "Red"} wins!`, "happy");
+  else if (turn === 1) say(any(LINES.lose), "sad"); else say(any(LINES.win), "happy");
+  if (mode === "friend" || turn === 1) { tune([392, 494, 587, 784]); burst(); } else tune([294, 262, 220, 165]);
+  return true;
+}
+
+// ----- sound -----
+let audio;
+function tone(f, len, type = "sine", vol = .15, when = 0) {
+  if (!sound) return;
+  try {
+    audio ??= new AudioContext(); if (audio.state === "suspended") audio.resume();
+    const t = audio.currentTime + when, o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+  } catch {}
+}
+const tune = notes => notes.forEach((f, i) => tone(f, .28, "triangle", .18, i * .13));
+
+// ----- confetti -----
+const confetti = [], cv = $("confetti"), cx = cv.getContext("2d");
+function burst() {
+  if (calm.matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const idle = !confetti.length;
+  for (let i = 0; i < 140; i++) confetti.push({
+    x: innerWidth / 2, y: innerHeight * .45, vx: (Math.random() - .5) * 16, vy: -4 - Math.random() * 13,
+    a: Math.random() * 6, s: 6 + Math.random() * 7, k: ["#00853f", "#fdc500", "#c8102e", "#1c2a20"][i % 4] });
+  if (idle) requestAnimationFrame(frame);
+}
+function frame() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  for (let i = confetti.length; i--;) {
+    const p = confetti[i]; p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .985; p.a += .15;
+    if (p.y > cv.height + 20) { confetti.splice(i, 1); continue; }
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.k;
+    cx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); cx.restore();
+  }
+  if (confetti.length) requestAnimationFrame(frame);
+}
+
+// ----- controls -----
+$("modes").onclick = e => {
+  const m = e.target.dataset.m; if (!m) return;
+  mode = m; store.set("mode", m); newGame();
+};
+$("new").onclick = () => newGame(over ? 3 - starter : starter);
+const showSound = () => { $("sound").textContent = sound ? "🔊" : "🔇"; $("sound").setAttribute("aria-pressed", String(sound)); };
+$("sound").onclick = () => { sound = !sound; store.set("sound", sound); showSound(); tone(520, .12); };
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.key >= "1" && e.key <= "7") human(+e.key - 1);
+});
+showSound(); newGame();
+</script>
+</body>
+</html>
